@@ -1,6 +1,7 @@
 """Check the public homepage and reconcile a single GitHub incident per outage."""
 import json
 import os
+import re
 import time
 import urllib.error
 import urllib.request
@@ -20,6 +21,32 @@ class PageLanguage(HTMLParser):
     def handle_starttag(self, tag, attrs):
         if tag == "html":
             self.language = dict(attrs).get("lang", "").lower()
+
+
+class PageText(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.parts = []
+
+    def handle_data(self, data):
+        self.parts.append(data)
+
+
+LANGUAGE_MARKERS = {
+    "es": ("deuda", "deudas", "crédito", "bancarrota", "gratis", "pago", "pagos", "mes", "años", "nosotros"),
+    "en": ("debt", "credit", "payment", "bankruptcy", "free", "your"),
+}
+
+
+def content_matches_language(html, language):
+    markers = LANGUAGE_MARKERS.get(language)
+    if not markers:
+        return False
+    page = PageText()
+    page.feed(html)
+    words = set(re.findall(r"[a-záéíóúñü]+", " ".join(page.parts).casefold()))
+    return sum(1 for marker in markers if marker in words) >= 3
+
 
 URL = "https://www.premierconsumer.org/"
 MARKER = "<!-- premier-consumer-uptime:v1 -->"
@@ -42,7 +69,7 @@ def probe(site=None):
         if site.get("language"):
             page = PageLanguage()
             page.feed(html)
-            if page.language.split("-")[0] != site["language"]:
+            if page.language.split("-")[0] != site["language"] and not content_matches_language(html, site["language"]):
                 raise ValueError(f"Expected {site['language']} page language; received {page.language or 'no language declaration'}")
         return {"up": True, "detail": f"HTTP {status}; HTTPS verified" + ("; keyword matched" if keyword else ""), "seconds": seconds}
     except (urllib.error.URLError, OSError, ValueError, subprocess.TimeoutExpired) as error:
