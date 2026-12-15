@@ -1,120 +1,120 @@
 [
   {
     "id": "root",
-    "name": "English: Home",
-    "url": "https://premierconsumer.org/",
     "keyword": "Consent not required to enroll",
-    "language": "en"
+    "language": "en",
+    "name": "English: Home",
+    "url": "https://premierconsumer.org/"
   },
   {
     "id": "free-analysis",
+    "keyword": "Free Credit Counseling Analysis",
+    "language": "en",
     "name": "English: Free counseling analysis",
-    "url": "https://premierconsumer.org/free-credit-counseling-analysis/",
-    "keyword": "Get My Free Analysis",
-    "language": "en"
+    "url": "https://premierconsumer.org/free-credit-counseling-analysis/"
   },
   {
     "id": "free",
+    "keyword": "Free Credit Counseling Analysis",
+    "language": "en",
     "name": "English: Free",
-    "url": "https://premierconsumer.org/free/",
-    "keyword": "Get My Free Analysis",
-    "language": "en"
+    "url": "https://premierconsumer.org/free/"
   },
   {
     "id": "free-credit",
+    "keyword": "Free Credit Counseling Analysis",
+    "language": "en",
     "name": "English: Free credit",
-    "url": "https://premierconsumer.org/free-credit/",
-    "keyword": "Get My Free Analysis",
-    "language": "en"
+    "url": "https://premierconsumer.org/free-credit/"
   },
   {
     "id": "debt-management",
-    "name": "English: Debt management",
-    "url": "https://premierconsumer.org/debt-management/",
     "keyword": "Benefits of Our Debt Management Program",
-    "language": "en"
+    "language": "en",
+    "name": "English: Debt management",
+    "url": "https://premierconsumer.org/debt-management/"
   },
   {
     "id": "bankruptcy-education",
+    "keyword": "Mandatory course before filing Bankruptcy",
+    "language": "en",
     "name": "English: Bankruptcy counseling",
-    "url": "https://premierconsumer.org/bankruptcy-counseling-and-education/",
-    "keyword": "Pre-Bankruptcy Course",
-    "language": "en"
+    "url": "https://premierconsumer.org/bankruptcy-counseling-and-education/"
   },
   {
     "id": "tax-preparation",
-    "name": "English: Tax preparation",
-    "url": "https://premierconsumer.org/tax-preparation/",
     "keyword": "Get My Tax Estimate",
-    "language": "en"
+    "language": "en",
+    "name": "English: Tax preparation",
+    "url": "https://premierconsumer.org/tax-preparation/"
   },
   {
     "id": "identity-protection",
-    "name": "English: Identity protection",
-    "url": "https://premierconsumer.org/id-protection-program/",
     "keyword": "Identity Restoration",
-    "language": "en"
+    "language": "en",
+    "name": "English: Identity protection",
+    "url": "https://premierconsumer.org/id-protection-program/"
   },
   {
     "id": "contact",
-    "name": "English: Contact",
-    "url": "https://premierconsumer.org/contact-us/",
     "keyword": "Corporate Relations",
-    "language": "en"
+    "language": "en",
+    "name": "English: Contact",
+    "url": "https://premierconsumer.org/contact-us/"
   },
   {
     "id": "es-debt-consolidation",
-    "name": "Spanish: Debt consolidation",
-    "url": "https://premierconsumer.org/consolidacion-de-deudas/?lang=es",
     "keyword": "Beneficios de nuestro programa",
-    "language": "es"
+    "language": "es",
+    "name": "Spanish: Debt consolidation",
+    "url": "https://premierconsumer.org/consolidacion-de-deudas/?lang=es"
   },
   {
     "id": "es-home",
+    "language": "es",
     "name": "Spanish: Home",
-    "url": "https://premierconsumer.org/?lang=es",
-    "language": "es"
+    "url": "https://premierconsumer.org/?lang=es"
   },
   {
     "id": "es-analysis",
+    "language": "es",
     "name": "Spanish: Free analysis",
-    "url": "https://premierconsumer.org/analisis-gratis/?lang=es",
-    "language": "es"
+    "url": "https://premierconsumer.org/analisis-gratis/?lang=es"
   },
   {
     "id": "es-bankruptcy",
+    "language": "es",
     "name": "Spanish: Bankruptcy counseling",
-    "url": "https://premierconsumer.org/asesoria-y-educacion-sobre-bancarrota/?lang=es",
-    "language": "es"
+    "url": "https://premierconsumer.org/asesoria-y-educacion-sobre-bancarrota/?lang=es"
   },
   {
     "id": "es-tax",
+    "language": "es",
     "name": "Spanish: Tax preparation",
-    "url": "https://premierconsumer.org/preparacion-de-impuestos/?lang=es",
-    "language": "es"
+    "url": "https://premierconsumer.org/preparacion-de-impuestos/?lang=es"
   },
   {
     "id": "es-identity",
+    "language": "es",
     "name": "Spanish: Identity protection",
-    "url": "https://premierconsumer.org/programa-de-proteccion-de-identidad/?lang=es",
-    "language": "es"
+    "url": "https://premierconsumer.org/programa-de-proteccion-de-identidad/?lang=es"
   },
   {
     "id": "es-contact",
+    "language": "es",
     "name": "Spanish: Contact",
-    "url": "https://premierconsumer.org/contacto/?lang=es",
-    "language": "es"
+    "url": "https://premierconsumer.org/contacto/?lang=es"
   },
   {
     "id": "bankruptcy",
+    "language": "en",
     "name": "Bankruptcy subsite",
-    "url": "https://bankruptcy.premierconsumer.org/",
-    "language": "en"
+    "url": "https://bankruptcy.premierconsumer.org/"
   },
   {
     "id": "tax",
+    "language": "en",
     "name": "Tax subsite",
-    "url": "https://tax.premierconsumer.org/",
-    "language": "en"
+    "url": "https://tax.premierconsumer.org/"
   }
 ]
