@@ -45,6 +45,30 @@ def performance(previous, sites, results):
     return state, failures
 
 
+def availability(previous, sites, results):
+    """Two-consecutive-failures gate for availability alerts (Dec 17, 2026).
+
+    A page joins the alert list only after failing in two consecutive runs,
+    so a single bad run (e.g. a transient Cloudflare interstitial served to
+    the monitor) never opens an issue. A run where the monitor was blocked
+    (result["blocked"]) is evidence of nothing: it neither increments nor
+    resets the page's consecutive-failure count. A successful check resets it.
+    """
+    state, failures = {}, []
+    for site, result in zip(sites, results):
+        old = previous.get(site["id"], {})
+        if result.get("blocked"):
+            count = old.get("failures", 0)
+        elif result["up"]:
+            count = 0
+        else:
+            count = old.get("failures", 0) + 1
+        state[site["id"]] = {"failures": count}
+        if count >= 2 and not result["up"] and not result.get("blocked"):
+            failures.append({**site, "detail": result["detail"]})
+    return state, failures
+
+
 def append_sample(data, sites, results, run_id, timestamp):
     ids = [site["id"] for site in sites]
     # A changed monitor list starts a new series rather than mislabeling columns.

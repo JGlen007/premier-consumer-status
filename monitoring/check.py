@@ -52,18 +52,48 @@ URL = "https://www.premierconsumer.org/"
 MARKER = "<!-- premier-consumer-uptime:v1 -->"
 DEFAULT_SITE = {"id": "homepage", "name": "PremierConsumer.org", "url": URL, "keyword": "Premier"}
 
+# Markers of an interstitial/challenge page served INSTEAD of the real page
+# (Cloudflare challenge or the site's "One moment, please..." WAF shell).
+# Such a response is a thin English shell with none of the page's keywords,
+# which used to read as "Spanish page serving English / keyword missing" and
+# opened false outages (Issues #41, #42, #43). A response carrying any marker
+# means the MONITOR was blocked; it says nothing about the page itself.
+# Note: "cdn-cgi/challenge-platform", "challenges.cloudflare.com" and
+# "cf-turnstile" are NOT markers — Cloudflare injects those scripts into the
+# real pages for bot management, so they appear on healthy responses too
+# (verified live Dec 17, 2026).
+CF_INTERSTITIAL_MARKERS = (
+    "just a moment",
+    "one moment, please",
+    "checking your browser",
+    "attention required! | cloudflare",
+    "please enable javascript and cookies",
+    "_cf_chl_opt",
+    "challenge-form",
+    "__cf_chl",
+)
+
+BLOCKED_DETAIL = "Monitor blocked: Cloudflare interstitial/challenge page served instead of the page"
+
+
+def is_interstitial(html):
+    folded = html.casefold()
+    return any(marker in folded for marker in CF_INTERSTITIAL_MARKERS)
+
 
 def probe(site=None):
     site = site or DEFAULT_SITE
     started = time.monotonic()
     try:
         status, final_url, body, seconds = http_request(site["url"], timeout=15)
+        html = body.decode("utf-8", errors="replace")
+        if is_interstitial(html):
+            return {"up": False, "blocked": True, "detail": BLOCKED_DETAIL, "seconds": seconds}
         if not 200 <= status < 400:
             raise ValueError(f"HTTP {status}")
         if not final_url.startswith("https://"):
             raise ValueError("Redirected to an insecure HTTP address")
         keyword = site.get("keyword")
-        html = body.decode("utf-8", errors="replace")
         if keyword and keyword.casefold() not in html.casefold():
             raise ValueError(f"Page did not contain the expected keyword: {keyword}")
         if site.get("language"):
@@ -84,7 +114,14 @@ def check(site=None, attempts=3, pause=10):
             break
         if attempt < attempts - 1:
             time.sleep(pause)
-    return {**results[-1], "attempts": len(results), "checked_at": datetime.now(timezone.utc).isoformat()}
+    result = dict(results[-1])
+    # If Cloudflare challenged the monitor on any attempt, this run's evidence
+    # about the page is tainted: classify the run as blocked, never as broken.
+    if not result["up"] and any(r.get("blocked") for r in results):
+        result["blocked"] = True
+        if not all(r.get("blocked") for r in results):
+            result["detail"] = "Monitor blocked on one or more attempts this run; result not trusted"
+    return {**result, "attempts": len(results), "checked_at": datetime.now(timezone.utc).isoformat()}
 
 
 def api(method, path, payload=None):
@@ -118,6 +155,8 @@ def open_incidents(repo, site=None):
 
 def reconcile(repo, result, site=None):
     site = site or DEFAULT_SITE
+    if result.get("blocked"):
+        return "Monitor blocked; no incident recorded"
     incidents = open_incidents(repo, site)
     run_url = f"https://github.com/{repo}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
     detail = (f"Checked: {result['checked_at']} (UTC)\n\n"
@@ -144,21 +183,23 @@ def reconcile(repo, result, site=None):
 
 def main():
     from group_alerts import reconcile_group
-    from report_state import load, save, performance, append_sample, incident_history
+    from report_state import load, save, performance, availability, append_sample, incident_history
     sites = json.loads(Path(__file__).with_name("sites.json").read_text())
     repo = os.environ["GITHUB_REPOSITORY"]
     data, sha = load(repo, "docs/monitor-data.json")
     with ThreadPoolExecutor(max_workers=5) as pool:
         results = list(pool.map(check, sites))
+    # An availability issue opens only after TWO consecutive failed runs per
+    # page, and a run where Cloudflare blocked the monitor (interstitial)
+    # counts as neither a failure nor a recovery. See report_state.availability.
+    availability_state, failures = availability(data.get("availability", {}), sites, results)
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
         summary.write("## Premier Consumer website checks\n\n")
-        failures = []
         for site, result in zip(sites, results):
             print(json.dumps({"site": site["id"], **result}))
             message = "Healthy" if result["up"] else result["detail"]
-            if not result["up"]:
-                failures.append({**site, "detail": result["detail"]})
-            summary.write(f"### {site['name']}: {'UP' if result['up'] else 'DOWN'}\n\n"
+            state = "UP" if result["up"] else ("BLOCKED" if result.get("blocked") else "DOWN")
+            summary.write(f"### {site['name']}: {state}\n\n"
                           f"{message}\n\nChecked: {result['checked_at']} (UTC)\n\n"
                           f"Duration: {result['seconds']} s · Attempts: {result['attempts']}\n\n"
                           f"[Website]({site['url']})\n\n")
@@ -171,7 +212,8 @@ def main():
               "run_url": f"https://github.com/{repo}/actions/runs/{run_id}",
               "sites": sites, "ids": [s["id"] for s in sites], "checks": results,
               "history": append_sample(data, sites, results, run_id, stamp),
-              "performance": performance_state, "incidents": incident_history(repo)}
+              "performance": performance_state, "availability": availability_state,
+              "incidents": incident_history(repo)}
     save(repo, "docs/monitor-data.json", record, sha)
 
 
